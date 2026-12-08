@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tjedna provjera</title>
+<meta name="theme-color" content="#1f5fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Provjera">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: topla, ohrabrujuća, jasna – Mudrica, tutorica i prijateljica za dijete od 9 godina, pregled za roditelja
+   IDEA: školska bilježnica na kvadratiće s obojenim jezičcima predmeta, kao fascikli u torbi
+   PICTURE: Mudrica, djevojčica s naočalama, razgovara s djetetom iz oblačića i skuplja značke sa zvjezdicama
+   COLOUR and TYPE: plava tinta (#1f5fbf) na bijelom papiru; predmeti: HJ crvena, MAT plava, PID zelena, EJ narančasta, VJ ljubičasta; zlatne zvjezdice; Baloo 2 + Nunito
+   LAYOUT: jedan stupac do 640px, donja traka s tri kartice (Provjera, Rezultati, Roditelj) */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#10151f);--paper:light-dark(#ffffff,#18202d);--ink:light-dark(#18233a,#e8edf6);--mut:light-dark(#5b6782,#9aa6bd);--line:light-dark(#dfe7f3,#253046);--blue:light-dark(#1f5fbf,#7fb0ff);--ok:light-dark(#1d8a4e,#5fd394);--bad:light-dark(#c2362f,#ff8a80);
+--hj:#d6453d;--mat:#2f6fd6;--pid:#2e9a55;--ej:#e58a1f;--vj:#8a4fc7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,7vw,42px)}h2{font-size:24px}h3{font-size:19px}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px}
+.paper{background:var(--paper);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--line),0 8px 24px -14px rgba(20,40,80,.35);
+ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;background-position:-1px -1px}
+.paper.plain{background-image:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.top small{color:var(--mut);font-weight:600}
+.hero .big{font-family:"Baloo 2";font-size:clamp(56px,16vw,88px);font-weight:800;color:var(--blue);line-height:.9}
+.tabs5{display:flex;gap:6px;margin:16px 0 6px;flex-wrap:wrap}
+.tab{flex:1 1 0;padding:8px 4px;border-radius:10px 10px 4px 4px;color:#fff;font-weight:800;font-size:13px;text-align:center}
+.s-hj{background:var(--hj)}.s-mat{background:var(--mat)}.s-pid{background:var(--pid)}.s-ej{background:var(--ej)}.s-vj{background:var(--vj)}
+.c-hj{color:var(--hj)}.c-mat{color:var(--mat)}.c-pid{color:var(--pid)}.c-ej{color:var(--ej)}.c-vj{color:var(--vj)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:12px 18px;font-weight:800}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{background:var(--blue);color:#fff;width:100%;font-size:19px}
+.btn2{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn3{background:transparent;color:var(--mut);text-decoration:underline;min-height:44px;padding:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-weight:800;font-size:13px}
+.rep{background:light-dark(#fff1c2,#4a3b07);color:light-dark(#6b4b00,#ffd970);padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px}
+.q{font-size:21px;font-weight:800;margin:14px 0 18px;line-height:1.35}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--paper);color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:18px;display:flex;gap:12px;align-items:center}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:15px}
+.opt.ok{border-color:var(--ok);background:light-dark(#e6f6ec,#123522)}.opt.bad{border-color:var(--bad);background:light-dark(#fde9e7,#3d1614)}
+.opt.off{opacity:.35;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:14px;border-radius:14px;background:var(--bg);font-weight:600}
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;flex:1}.bar i{display:block;height:100%}
+.subj{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-weight:700}
+.subj span:last-child{text-align:right;white-space:nowrap}
+.wk{border-top:1px solid var(--line);padding:12px 0}
+.wk summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:800;list-style:none;min-height:44px;align-items:center}
+.wk summary::-webkit-details-marker{display:none}
+.wk ul{margin:8px 0 0;padding-left:20px}.wk li{margin:6px 0}
+.chart{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:10px;border-bottom:2px solid var(--line);overflow-x:auto}
+.chart div{flex:0 0 40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;font-weight:700;color:var(--mut)}
+.chart i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--blue)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:170px;padding:12px 6px;background:none;color:var(--mut);border-radius:0;font-size:15px;min-height:64px}
+nav button[aria-current=true]{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+textarea,select{width:100%;font:16px/1.4 Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--paper);color:var(--ink)}
+textarea{min-height:110px}
+.dlg{position:fixed;inset:0;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:20px;z-index:9}
+.dlg .paper{max-width:420px;width:100%}
+.mt{margin-top:16px}
+.auto{height:4px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.auto i{display:block;height:100%;width:0;background:var(--blue);animation:fillbar linear forwards}@keyframes fillbar{to{width:100%}}
+.buddy{display:flex;gap:10px;align-items:flex-end;margin:2px 0 14px}
+.buddy svg{flex:none;width:96px;height:128px}
+.buddy.sm svg{width:60px;height:80px}
+.bub{position:relative;background:var(--paper);border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:12px 14px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px -12px rgba(20,40,80,.4)}
+.owl .lid{transform-origin:center;transform-box:fill-box;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.owl.happy .eyeo{display:none}.owl:not(.happy) .eyeh{display:none}
+.owl.bounce{animation:hop .6s ease-out}@keyframes hop{30%{transform:translateY(-10px)}60%{transform:translateY(0)}}
+.stars{display:inline-flex;align-items:center;gap:6px;background:light-dark(#fff4cc,#3a3008);color:light-dark(#7a5600,#ffd970);font-weight:800;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.stars svg{width:20px;height:20px;flex:none}
+.moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.mood{background:var(--paper);color:var(--ink);border:2px solid var(--line);font-weight:700}
+.gain{font-family:"Baloo 2";font-size:46px;font-weight:800;color:light-dark(#b07800,#ffd970);line-height:1;display:flex;align-items:center;gap:8px}
+.gain svg{width:42px;height:42px}
+.rankbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-weight:700}
+.gcards{display:grid;gap:12px}.gcard{text-align:left;background:var(--paper);color:var(--ink);border:2px solid var(--line);display:block;width:100%}
+.gcard h3{margin-bottom:4px}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pairs button{background:var(--paper);color:var(--ink);border:2px solid var(--line);font-weight:700;min-height:52px}
+.pairs button.sel{border-color:var(--blue);background:light-dark(#e8f0fd,#1b2b47)}.pairs button.done{opacity:.35;border-color:var(--ok)}.pairs button.no{border-color:var(--bad)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.tiles button{min-width:52px;min-height:52px;font-size:22px;font-family:"Baloo 2";background:var(--paper);color:var(--ink);border:2px solid var(--line);padding:6px 12px}
+.slot{min-height:60px;border-bottom:3px dashed var(--line);display:flex;justify-content:center;align-items:center;gap:4px;font-family:"Baloo 2";font-size:30px;font-weight:800;letter-spacing:2px;color:var(--blue)}
+.timer{font-family:"Baloo 2";font-size:28px;font-weight:800;color:var(--blue)}
+.task{font-family:"Baloo 2";font-size:clamp(40px,12vw,60px);font-weight:800;text-align:center;margin:10px 0}
+.msgcard{background:light-dark(#fff4cc,#3a3008);border-radius:16px;padding:14px;margin-bottom:14px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.owl .lid,.owl.bounce{animation:none}.prog i{transition:none}}
+</style>
+<script>
+/* ===== RAZREDNA ŠIFRA =====
+   Šifru promijenite SAMO u retku ispod (između navodnika).
+   Velika i mala slova nisu bitna. Nakon promjene svi moraju šifru upisati ponovno. */
+const SIFRA="MUDRICA3";
+/* ========================== */
+(function(){
+ if(window.claude&&window.claude.use)return; // probna verzija na claude.ai je već privatna
+ const norm=x=>String(x||"").trim().toUpperCase();
+ let ok=false;try{ok=localStorage.getItem("tp3-sifra")===norm(SIFRA)}catch(e){}
+ if(ok)return;
+ const g=document.createElement("div");g.id="gate";
+ g.innerHTML='<div class="paper" style="max-width:360px;margin:12vh auto 0;text-align:center"><h1>Tjedna provjera</h1><p class="muted">Upiši šifru koju su ti dali roditelji.</p><input id="gin" autocomplete="off" autocapitalize="characters" style="width:100%;font-size:1.2rem;padding:.6rem;border-radius:12px;border:2px solid #c9b8ef;text-align:center;box-sizing:border-box" aria-label="Šifra"><p id="gmsg" class="muted" style="min-height:1.4em"></p><button id="gbtn" class="btn" style="width:100%">Uđi</button></div>';
+ g.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);overflow:auto;padding:1rem";
+ const go=()=>{const v=document.getElementById("gin");if(norm(v.value)===norm(SIFRA)){try{localStorage.setItem("tp3-sifra",norm(SIFRA))}catch(e){}g.remove()}else{document.getElementById("gmsg").textContent="Šifra nije točna. Pokušaj ponovno.";v.select()}};
+ document.addEventListener("DOMContentLoaded",()=>{document.body.appendChild(g);document.getElementById("gbtn").onclick=go;document.getElementById("gin").addEventListener("keydown",e=>{if(e.key==="Enter")go()});setTimeout(()=>document.getElementById("gin").focus(),50)});
+})();
+</script>
+</head>
+<body>
+<main class="wrap" id="app"><div class="paper"><h1>Tjedna provjera</h1><p class="muted">Učitavanje…</p></div></main>
+<nav id="nav">
+ <button data-v="home" aria-current="true">Provjera</button>
+ <button data-v="games">Igre</button>
+ <button data-v="res">Rezultati</button>
+ <button data-v="par">Roditelj</button>
+</nav>
+<div id="dlg"></div>
+<script src="questions.js"></script>
+<script>
+{
+const SUBJ={hj:"Hrvatski jezik",mat:"Matematika",pid:"Priroda i društvo",ej:"Engleski jezik",vj:"Vjeronauk"};
+const SHORT={hj:"HJ",mat:"MAT",pid:"PID",ej:"EJ",vj:"VJ"};
+const ORDER=["hj","mat","pid","ej","vj"];
+const KEY="tp3-state-v1";
+const NEW_PER_SUBJ=4,MAX_REP=5; // 4 nova pitanja po predmetu (20 tjedno) + najviše 5 ponavljanja
+const Q={};const byWeek={};
+BANK.forEach(r=>{const [w,s,q,o,e]=r;const n=(byWeek[w]=byWeek[w]||[]).filter(x=>Q[x].s===s).length;const id=w+"-"+s+"-"+(n+1);Q[id]={id,w,s,q,o,e};byWeek[w].push(id)});
+const MAXW=Math.max(...Object.keys(byWeek).map(Number));
+const weekNew=w=>byWeek[w]?ORDER.flatMap(s=>byWeek[w].filter(id=>Q[id].s===s).slice(0,NEW_PER_SUBJ)):[];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmt=d=>{const [y,m,dd]=d.split("-");return +dd+". "+(+m)+". "+y+"."};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fresh=()=>({v:3,name:"",nextWeek:1,pending:[],current:null,history:[],stars:0,lastSeen:null,mood:null,msg:null,games:{}});
+
+let S=fresh(),view="home",docRef=null;
+function loadLocal(){try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(fresh(),JSON.parse(t))}catch(e){}}
+let saveT=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>{docRef.set({json:JSON.stringify(S),at:Date.now()}).catch(()=>{})},400)}}
+
+/* ---------- Mudrica: tutorica i prijateljica ---------- */
+const CHAR={get name(){return "Mudrica"+(S&&S.name?" "+S.name:"")}};
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f5b400" stroke="#c98a00" stroke-width="1.2" d="M12 2.6l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.1l-5.7 3 1.1-6.3L2.8 9.3l6.4-.9z"/></svg>';
+function owl(happy,bounce){const g=rank(S.stars).i;return `<svg class="owl${happy?" happy":""}${bounce?" bounce":""}" viewBox="0 0 120 160" role="img" aria-label="${esc(CHAR.name)}">
+<defs><radialGradient id="sM" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#e9bf9c"/><stop offset="1" stop-color="#cf9a74"/></radialGradient>
+<linearGradient id="hM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2416"/><stop offset="1" stop-color="#160c06"/></linearGradient>
+<radialGradient id="iM" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#5a3a22"/><stop offset="1" stop-color="#1d140e"/></radialGradient></defs>
+<ellipse cx="60" cy="158" rx="34" ry="2.5" fill="#000" opacity=".1"/>
+<ellipse cx="60" cy="58" rx="25" ry="31" fill="url(#hM)"/><path d="M82 30 Q104 26 104 52 Q106 86 92 112 Q98 80 88 56Z" fill="url(#hM)"/><rect x="80" y="26" width="9" height="7" rx="3" fill="#ffd34d" transform="rotate(30 84 30)"/>
+<g transform="translate(0 -6)"><path d="M24 160 Q24 122 44 114 L76 114 Q96 122 96 160Z" fill="#8a4fc7"/><path d="M44 114 Q46 126 60 126 Q74 126 76 114" fill="#6e3aa8"/><path d="M55 124 v14M65 124 v14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>
+<path d="M52.5 84 L52.5 106 Q60 110 67.5 106 L67.5 84Z" fill="#cf9a74"/>
+<path d="M60 89 Q36 89 36.5 66 Q37 39 60 38 Q83 39 83.5 66 Q84 89 60 89Z" fill="url(#sM)"/>
+<ellipse cx="38.5" cy="68" rx="2.8" ry="4.5" fill="#cf9a74"/><ellipse cx="81.5" cy="68" rx="2.8" ry="4.5" fill="#cf9a74"/>
+<path d="M36 56 Q32 24 60 22 Q88 24 84 56 Q82 40 72 34 Q60 30 50 34 Q40 40 36 56Z" fill="url(#hM)"/><path d="M50 26 Q62 24 74 30" stroke="#160c06" stroke-width="1.2" fill="none" opacity=".6"/>
+<path d="M44 55 Q49.5 52.5 55 54.5M65 54.5 Q70.5 52.5 76 55" stroke="#160c06" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<g transform="translate(0 2.5)"><g transform="translate(50 63.5) scale(1.18) translate(-50 -63.5)">
+<g class="eyeo"><path d="M43.5 63.5 Q50 56.5 56.5 63.5 Q50 68.5 43.5 63.5Z" fill="#fff"/><path d="M63.5 63.5 Q70 56.5 76.5 63.5 Q70 68.5 63.5 63.5Z" fill="#fff"/>
+<circle cx="50.3" cy="63.2" r="3.9" fill="url(#iM)"/><circle cx="70.3" cy="63.2" r="3.9" fill="url(#iM)"/>
+<circle cx="50.3" cy="63.2" r="1.4" fill="#0e0907"/><circle cx="70.3" cy="63.2" r="1.4" fill="#0e0907"/>
+<circle cx="51.5" cy="62" r="1" fill="#fff"/><circle cx="71.5" cy="62" r="1" fill="#fff"/><circle cx="49" cy="64.6" r=".55" fill="#fff"/><circle cx="69" cy="64.6" r=".55" fill="#fff"/>
+<ellipse class="lid" cx="50" cy="63" rx="7" ry="5" fill="#e3b28f"/><ellipse class="lid" cx="70" cy="63" rx="7" ry="5" fill="#e3b28f"/>
+<path d="M43 63.5 Q50 56.5 57 63.5M63 63.5 Q70 56.5 77 63.5" stroke="#2a1a12" stroke-width="1.5" fill="none"/></g>
+<g class="eyeh" stroke="#2a1a12" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M44 64 Q50 59 56 64"/><path d="M64 64 Q70 59 76 64"/></g>
+<path d="M43.5 62 l-2 -1.6M44.8 60.5 l-1.6 -2M75.5 60.5 l1.6 -2M76.5 62 l2 -1.6" stroke="#2a1a12" stroke-width="1"/></g>
+<path d="M42 64 Q42 58 49 58 L56 58 Q58 66 50 69 Q42 69 42 64Z M78 64 Q78 58 71 58 L64 58 Q62 66 70 69 Q78 69 78 64Z" fill="#fff" fill-opacity=".15" stroke="#1f2a44" stroke-width="1.8"/><path d="M56 61 Q60 59 64 61" stroke="#1f2a44" stroke-width="1.6" fill="none"/></g>
+<path d="M58.8 74.5 Q60 75.8 61.2 74.5" stroke="#cf9a74" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<ellipse cx="44.5" cy="76" rx="6" ry="3.6" fill="#f58f99" opacity=".45"/><ellipse cx="75.5" cy="76" rx="6" ry="3.6" fill="#f58f99" opacity=".45"/>
+${happy?`<path d="M55 79.5 Q60 85.5 65 79.5 Q60 81 55 79.5Z" fill="#fff" stroke="#c96a6c" stroke-width="1.2" stroke-linejoin="round"/>`:`<path d="M55.5 80 Q60 83.5 64.5 80" stroke="#c96a6c" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}
+${g>=1?`<path transform="translate(72 124) scale(.5)" d="M12 2.6l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.1l-5.7 3 1.1-6.3L2.8 9.3l6.4-.9z" fill="#f5b400" stroke="#c98a00" stroke-width="1.5"/>`:""}
+${g>=4?`<circle cx="40" cy="136" r="5" fill="#f5b400" stroke="#c98a00" stroke-width="1.2"/><path d="M38 130 L40 124 L42 130" fill="#d6453d"/>`:""}
+${g>=3&&g<6?`<path d="M38 44 L26 32" stroke="#f5b400" stroke-width="3" stroke-linecap="round"/><path d="M26 32 l-2.2 -2.2" stroke="#22314f" stroke-width="3" stroke-linecap="round"/>`:""}
+${g===5?`<path d="M37 44 Q60 24 83 44" fill="none" stroke="#f5b400" stroke-width="3"/>`:""}
+${g>=6?`<path d="M32 30 L60 18 L88 30 L60 40Z" fill="#22314f"/><path d="M44 34 v5 q16 6 32 0 v-5" fill="#22314f"/><path d="M34 31 v13" stroke="#f5b400" stroke-width="2"/><circle cx="34" cy="45" r="2.5" fill="#f5b400"/>`:""}
+${g>=2?`<g transform="rotate(-8 30 140)"><rect x="12" y="128" width="30" height="21" rx="2" fill="#2f6fd6"/><rect x="15" y="130" width="24" height="17" fill="#fbf7ef"/><path d="M27 130v17" stroke="#2f6fd6" stroke-width="1.5"/><path d="M18 134h6M18 138h6M30 134h6M30 138h6" stroke="#bbb" stroke-width="1"/></g>`:""}
+</svg>`}
+const buddy=(text,happy,bounce,sm)=>`<div class="buddy${sm?" sm":""}">${owl(happy,bounce)}<div class="bub" role="status">${text}</div></div>`;
+const starPill=n=>`<span class="stars" aria-label="${n} zvjezdica">${STAR}${n}</span>`;
+const RANKS=[[0,"Mali istraživač"],[30,"Znatiželjni učenik"],[80,"Hrabri istraživač"],[150,"Vrijedni znalac"],[250,"Zvjezdani znalac"],[400,"Mudra glava"],[600,"Prvak znanja"]];
+function rank(st){let i=0;RANKS.forEach((r,k)=>{if(st>=r[0])i=k});return {name:RANKS[i][1],next:RANKS[i+1]||null,i}}
+const nm=()=>S.name?", "+esc(S.name):"";
+const L={
+ ok:["Točno! Bravo!","Odlično, to je to!","Super, to znaš!","Izvrsno!","Tako je! Samo nastavi.","Pogodak!","Točno! Ponosna sam na tebe."],
+ ok2:["Točno iz drugog pokušaja! Bravo što nisi odustao/la. Ovo ćemo ipak ponoviti iduće provjere, da bolje zapamtiš.","Eto vidiš, uspio/la si! Iduće provjere ćemo ga još jednom provježbati."],
+ hint:["Skoro! Maknula sam jedan netočan odgovor. Razmisli i pokušaj još jednom.","Hmm, nije to. Maknula sam jedan krivi odgovor – imaš još jedan pokušaj.","Ne brini, i meni se to događa! Pokušaj još jednom, maknula sam jedan krivi odgovor."],
+ bad:["Nije točno, ali sad znaš! Pročitaj objašnjenje.","Ništa zato, upravo si naučio/la nešto novo.","Pogreške nam pomažu učiti. Ovo ćemo ponoviti zajedno iduće provjere."],
+ skip:["U redu je ne znati. Pogledaj odgovor, ponovit ćemo ga iduće provjere.","Nema veze! Zato sam tu, da učimo zajedno."],
+ rep:["Ovo pitanje smo već vidjeli. Sjećaš li se?","Ponavljanje! Ovaj put ćeš sigurno znati."]
+};
+function greet(){
+ const h=new Date().getHours();
+ const base=(h<10?"Dobro jutro":h<18?"Bok":"Dobra večer")+nm()+"!";
+ if(!S.history.length&&!S.lastSeen)return base+(S.name?` Ja sam ${esc(CHAR.name)} – imamo isto ime!`:` Ja sam ${CHAR.name}.`)+` Volim čitati, računati i otkrivati kako svijet funkcionira. Svaki tjedan učimo zajedno. Za točne odgovore skupljaš zvjezdice, a ja za tvoj trud dobivam nove značke!`;
+ if(S.lastSeen&&S.lastSeen!==today()){const d=Math.round((new Date(today())-new Date(S.lastSeen))/864e5);if(d>=7)return base+" Drago mi je što si opet tu, nedostajao/la si mi!"}
+ return base+" "+pick(["Super što si tu!","Spremna sam za učenje, a ti?","Baš se veselim današnjim pitanjima!"]);
+}
+const MOODS=[["Odlično","Jupi! Onda idemo pokazati što znaš!"],["Dobro","Drago mi je! Krenimo zajedno."],["Umorno","Razumijem. Polako, pitanje po pitanje – ja sam uz tebe."],["Tužno","Žao mi je što si tužan/tužna. Dobro je reći nekome tko te voli kako se osjećaš. Ako želiš, možemo i zajedno malo učiti."]];
+function monday(ds){const d=new Date(ds+"T12:00:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return Math.round(d.getTime()/6048e5)}
+function weekStreak(){ // broj uzastopnih tjedana s barem jednom riješenom provjerom
+ const ws=[...new Set(S.history.map(r=>monday(r.date)))].sort((a,b)=>b-a);if(!ws.length)return 0;
+ const cur=monday(today());if(ws[0]<cur-1)return 0;
+ let s=0,exp=ws[0];for(const w of ws){if(w===exp){s++;exp--}else break}
+ return s;
+}
+
+/* ---------- logika provjere ---------- */
+function startCheck(){
+ const reps=S.pending.filter(id=>Q[id]).slice(0,MAX_REP);
+ const news=S.nextWeek<=MAXW?weekNew(S.nextWeek):[];
+ const list=[];ORDER.forEach(s=>{reps.filter(id=>Q[id].s===s).forEach(id=>list.push({id,rep:true}));news.filter(id=>Q[id].s===s).forEach(id=>list.push({id,rep:false}))});
+ const items=list.map(it=>({...it,opts:shuffle(Q[it.id].o),first:null,pick:null,skip:false,off:null}));
+ if(!items.length)return;
+ S.current={week:S.nextWeek<=MAXW?S.nextWeek:null,started:today(),idx:0,items,answered:false,run:0,stars:0,say:null,intro:true};
+ save();render();
+}
+function answer(i,skip){
+ const c=S.current,it=c.items[c.idx],good=Q[it.id].o[0];if(c.answered)return;
+ if(skip){it.skip=true;c.answered=true;c.run=0;c.say=pick(L.skip);save();render();return}
+ const o=it.opts[i];
+ if(it.first===null){it.first=o;
+  if(o===good){it.pick=o;c.answered=true;c.run++;let g=2;if(it.rep)g++;c.stars+=g;S.stars+=g;
+   c.say=pick(L.ok)+(it.rep?" Svladao/la si ponavljanje!":"")+(c.run===3?" Tri zaredom!":c.run===5?" Pet zaredom, nevjerojatno!":"")+` +${g}`;}
+  else{const wrong=it.opts.filter(x=>x!==good&&x!==o);it.off=pick(wrong);c.run=0;c.say=pick(L.hint)}
+ }else{
+  if(it.opts[i]===it.off||o===it.first)return;
+  it.pick=o;c.answered=true;
+  if(o===good){c.stars+=1;S.stars+=1;c.say=pick(L.ok2)+" +1"}else c.say=pick(L.bad);
+ }
+ save();render();
+}
+function next(){
+ clearTimeout(autoT);const c=S.current;c.answered=false;c.say=null;c.idx++;
+ if(c.idx>=c.items.length)return finish();
+ if(Q[c.items[c.idx].id].s!==Q[c.items[c.idx-1].id].s)c.intro=true;
+ save();render();window.scrollTo(0,0);
+}
+function finish(){
+ const c=S.current,good=id=>Q[id].o[0];
+ const items=c.items.map(it=>({id:it.id,rep:it.rep,ok:!it.skip&&it.first===good(it.id),second:!it.skip&&it.first!==good(it.id)&&it.pick===good(it.id),skip:it.skip,pick:it.skip?null:it.first}));
+ let bonus=3;if(items.every(x=>x.ok))bonus+=5;
+ const r0=rank(S.stars-c.stars).i;S.stars+=bonus;const up=rank(S.stars).i>r0;
+ const rec={n:S.history.length+1,week:c.week,date:today(),items,stars:c.stars+bonus,bonus,mood:S.mood,up};
+ S.history.push(rec);
+ const asked=new Set(items.map(x=>x.id));
+ S.pending=[...S.pending.filter(id=>!asked.has(id)&&Q[id]),...items.filter(x=>!x.ok).map(x=>x.id)];
+ if(c.week)S.nextWeek=c.week+1;
+ S.current=null;S.mood=null;save();view="done";render();window.scrollTo(0,0);
+}
+function score(items,f=()=>true){const a=items.filter(f);return {ok:a.filter(x=>x.ok).length,all:a.length}}
+
+/* ---------- prikazi ---------- */
+const tabs5=()=>`<div class="tabs5" aria-hidden="true">${ORDER.map(s=>`<span class="tab s-${s}">${SHORT[s]}</span>`).join("")}</div>`;
+function vHome(){
+ if(S.current)return vQuiz();
+ const reps=Math.min(MAX_REP,S.pending.filter(id=>Q[id]).length),w=S.nextWeek,has=w<=MAXW,nn=has?weekNew(w).length:0;
+ const last=S.history[S.history.length-1],st=weekStreak();
+ let talk=greet(),body;
+ const pm=S.msg&&!S.msg.read?S.msg:null;
+ if(pm)return `<div class="top"><h1>Tjedna provjera</h1>${starPill(S.stars)}</div>
+ ${buddy(`Imam poruku za tebe${pm.from?" od: "+esc(pm.from):""}!`,true,true)}
+ <section class="paper"><div class="msgcard">„${esc(pm.text)}”</div><button class="btn" id="msgok">Hvala! (+2 zvjezdice)</button></section>`;
+ if(!has&&!reps){talk="Bravo"+nm()+"! Riješili smo sve provjere ove školske godine. Ponosna sam na tebe!";body=`<p>Rezultate možeš pogledati u kartici Rezultati.</p>`}
+ else if(S.mood===null||S.mood===undefined){
+  body=`<h3>Kako si danas?</h3><div class="moods">${MOODS.map((m,i)=>`<button class="mood" data-m="${i}">${m[0]}</button>`).join("")}</div><button class="btn3" data-m="-1">Preskoči</button>`}
+ else{
+  talk=MOODS[S.mood]?MOODS[S.mood][1]:talk;
+  body=`<p class="muted" style="margin:0">${has?"Tjedan "+w+" · "+esc(WEEKS[w]||""):"Ponavljanje"}</p>
+  <div class="row" style="align-items:flex-end;gap:16px"><div class="big">${nn+reps}</div><div style="padding-bottom:10px;font-weight:700">pitanja<br><span class="muted">${nn?nn+" novih":""}${nn&&reps?" + ":""}${reps?reps+" za ponavljanje":""}</span></div></div>
+  ${tabs5()}${sumBlock(w)}<button class="btn mt" id="go">Započni provjeru</button>`}
+ const r=rank(S.stars);
+ return `<div class="top"><h1>Tjedna provjera</h1>${starPill(S.stars)}</div>
+ ${buddy(talk,S.mood===0||S.mood===1,false)}
+ <section class="paper hero">${body}</section>
+ <section class="paper plain mt"><div class="rankbox"><span>Zvanje: ${r.name}</span><span></span>
+ ${r.next?`<span class="bar" style="grid-column:1/-1"><i style="width:${pct(S.stars-RANKS[r.i][0],r.next[0]-RANKS[r.i][0])}%;background:#f5b400"></i></span><span class="muted" style="grid-column:1/-1">Još ${r.next[0]-S.stars} zvjezdica do zvanja „${r.next[1]}”, a tada ${CHAR.name} dobiva novu značku!</span>`:""}
+ ${st>1?`<span style="grid-column:1/-1">Niz: ${st} tjedna zaredom!</span>`:""}</div>
+ ${last?`<p class="muted" style="margin:10px 0 0">Prošla provjera ${fmt(last.date)}: ${score(last.items).ok} od ${last.items.length} točno</p>`:""}</section>`;
+}
+function vIntro(){
+ const c=S.current,s=Q[c.items[c.idx].id].s,grp=c.items.filter(x=>Q[x.id].s===s),k=grp.length,rp=grp.filter(x=>x.rep).length;
+ const sum=c.week&&window.SUMMARY&&SUMMARY[c.week]&&SUMMARY[c.week][s];
+ const first=c.idx===0;
+ const say=first?"Idemo! Prvo pročitaj što ovaj tjedan učimo, a onda pitanja.":pick(["Bravo, jedan predmet je gotov! Idemo dalje.","Super ti ide! Sad novi predmet.","Ako si umoran/umorna, možeš stati – nastavit ćemo poslije."]);
+ return `<div class="top"><small>Pitanje ${c.idx+1} od ${c.items.length}${c.week?" · tjedan "+c.week:""}</small>${starPill(S.stars)}</div>
+ <div class="prog"><i style="width:${pct(c.idx,c.items.length)}%"></i></div>
+ ${buddy(esc(say),true,false,true)}
+ <section class="paper"><span class="badge s-${s}">${SUBJ[s]}</span>
+ ${sum?`<h3 class="mt">Ovaj tjedan učimo</h3><p style="margin:6px 0 0">${esc(sum)}</p>`:""}
+ <p class="muted">${k} ${k===1?"pitanje":k<5?"pitanja":"pitanja"}${rp?`, od toga ${rp} za ponavljanje`:""}. Možeš stati bilo kada i nastaviti poslije.</p>
+ <button class="btn mt" id="introgo">Kreni</button></section>`;
+}
+function sumBlock(w){const m=window.SUMMARY&&SUMMARY[w];if(!m)return"";
+ return `<details class="wk"><summary><span>Sažetak tjedna: što učimo</span><span class="muted">otvori</span></summary>${ORDER.filter(s=>m[s]).map(s=>`<p style="margin:8px 0"><span class="c-${s}" style="font-weight:800">${SUBJ[s]}:</span> ${esc(m[s])}</p>`).join("")}</details>`}
+let autoT=null;
+function autoMs(c){const it=c.items[c.idx];return (!it.skip&&it.first===Q[it.id].o[0])?1500:7000}
+function armAuto(){clearTimeout(autoT);const c=S.current;if(view!=="home"||!c||c.intro||!c.answered)return;const i=c.idx;autoT=setTimeout(()=>{if(view==="home"&&S.current&&S.current.idx===i&&S.current.answered)next()},autoMs(c))}
+function vQuiz(){
+ const c=S.current;if(c.intro)return vIntro();
+ const it=c.items[c.idx],q=Q[it.id],n=c.items.length,good=q.o[0];
+ const hinting=!c.answered&&it.first!==null;
+ const opts=it.opts.map((o,i)=>{let cl="opt",dis=c.answered;
+  if(c.answered){if(o===good)cl+=" ok";else if(o===it.pick||o===it.first)cl+=" bad"}
+  else if(hinting&&(o===it.first||o===it.off)){cl+=o===it.first?" bad":" off";dis=true}
+  return `<button class="${cl}" data-i="${i}" ${dis?"disabled":""}><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`}).join("");
+ const okNow=c.answered&&!it.skip&&it.pick===good;
+ const say=c.say||(it.rep?pick(L.rep):c.idx===0?"Prvo pitanje! Polako pročitaj i razmisli.":"");
+ let fb="";
+ if(c.answered){
+  fb=`${!okNow||it.first!==good?`<div class="fb">${okNow?"":`Točan odgovor: <b>${esc(good)}</b><br>`}${q.e?`<span class="muted">${esc(q.e)}</span>`:""}</div>`:(q.e?`<div class="fb"><span class="muted">${esc(q.e)}</span></div>`:"")}
+  <div class="auto"><i style="animation-duration:${autoMs(c)}ms"></i></div><button class="btn mt" id="next">${c.idx+1<n?"Dalje":"Završi provjeru"}</button>`}
+ return `<div class="top"><small>Pitanje ${c.idx+1} od ${n}${c.week?" · tjedan "+c.week:""}</small>${starPill(S.stars)}</div>
+ <div class="prog"><i style="width:${pct(c.idx+(c.answered?1:0),n)}%"></i></div>
+ ${say?buddy(esc(say),okNow,okNow,true):""}
+ <section class="paper"><div class="row"><span class="badge s-${q.s}">${SUBJ[q.s]}</span>${it.rep?`<span class="rep">Ponavljanje</span>`:""}</div>
+ <p class="q">${esc(q.q)}</p><div class="opts">${opts}</div>
+ ${c.answered?fb:it.first===null?`<button class="btn3 mt" id="skip">Ne znam</button>`:""}</section>`;
+}
+function resSummary(r){
+ const t=score(r.items);
+ return `<p style="font-weight:800;font-size:20px;margin:6px 0">${t.ok} od ${t.all} točno iz prvog pokušaja (${pct(t.ok,t.all)} %)</p>`+
+ ORDER.map(s=>{const k=score(r.items,x=>Q[x.id]&&Q[x.id].s===s);if(!k.all)return"";const p=pct(k.ok,k.all);
+  return `<div class="subj"><span class="c-${s}">${SUBJ[s]}</span><span class="bar"><i class="s-${s}" style="width:${p}%"></i></span><span>${k.ok}/${k.all}</span></div>`}).join("");
+}
+function vDone(){
+ const r=S.history[S.history.length-1];if(!r){view="home";return vHome()}
+ const t=score(r.items),p=pct(t.ok,t.all),wrong=r.items.filter(x=>!x.ok);
+ const msg=p===100?"Sve točno! Ti si prava zvijezda"+nm()+"!":p>=80?"Odlično"+nm()+"! Puno toga znaš.":p>=60?"Vrlo dobro"+nm()+"! Svaki tjedan si sve bolji/a.":p>=40?"Dobro je"+nm()+"! Ponovit ćemo zajedno ono što još ne znaš.":"Hvala što si vježbao/la"+nm()+"! Učenje je kao penjanje – korak po korak.";
+ const grow=r.up?` Jupi, zbog tebe imam novu značku! Tvoje novo zvanje je „${rank(S.stars).name}”.`:"";
+ return `${buddy(esc(msg)+grow+` Vidimo se iduće provjere!`,true,true)}
+ <section class="paper hero"><div class="gain">${STAR}+${r.stars||0}</div><p class="muted" style="margin:4px 0 12px">zvjezdica u ovoj provjeri (uključujući ${r.bonus||3} za završenu provjeru${r.bonus>3?" i 5 za sve točno":""})</p>
+ ${resSummary(r)}
+ ${wrong.length?`<h3 class="mt">Ponovit ćemo ih u idućim provjerama (${wrong.length}):</h3><ul>${wrong.map(x=>`<li>${esc(Q[x.id].q)}</li>`).join("")}</ul>`:`<p class="mt">Nema pitanja za ponavljanje!</p>`}
+ <button class="btn mt" id="home">Gotovo</button></section>`;
+}
+function vRes(){
+ const H=S.history;
+ if(!H.length)return `<h1>Rezultati</h1><section class="paper plain mt"><p>Još nema riješenih provjera. Rezultati svake provjere spremit će se ovdje, tjedan po tjedan.</p></section>`;
+ const all=H.flatMap(r=>r.items),tot=score(all);
+ const chart=`<div class="chart" role="img" aria-label="Postotak točnih odgovora po provjerama">${H.map(r=>{const t=score(r.items),p=pct(t.ok,t.all);return `<div><span>${p}%</span><i style="height:${Math.max(p,3)}%"></i><span>${r.week?"T"+r.week:"P"}</span></div>`}).join("")}</div>`;
+ const moodTxt=m=>m!=null&&MOODS[m]?" · raspoloženje: "+MOODS[m][0].toLowerCase():"";
+ const weeks=H.slice().reverse().map(r=>{const t=score(r.items);
+  const list=r.items.map(x=>{const q=Q[x.id];if(!q)return"";return `<li><span class="c-${q.s}" style="font-weight:800">${SHORT[q.s]}</span> ${esc(q.q)}<br><span class="${x.ok?"c-pid":"c-hj"}" style="font-weight:700">${x.ok?"točno":x.skip?"bez odgovora":x.second?"točno iz 2. pokušaja (prvi: "+esc(x.pick)+")":"netočno: "+esc(x.pick)}</span>${x.rep?` <span class="rep">ponavljanje</span>`:""}</li>`}).join("");
+  return `<details class="wk"><summary><span>${r.week?"Tjedan "+r.week:"Ponavljanje"} · ${fmt(r.date)}</span><span>${t.ok}/${t.all}</span></summary><p class="muted" style="margin:4px 0">Zvjezdice: ${r.stars||0}${moodTxt(r.mood)}</p>${resSummary(r)}<ul>${list}</ul></details>`}).join("");
+ return `<h1>Rezultati</h1>
+ <section class="paper plain mt"><h3>Napredak po tjednima</h3>${chart}<p class="muted" style="margin:8px 0 0">Ukupno ${tot.ok} od ${tot.all} točno iz prvog pokušaja (${pct(tot.ok,tot.all)} %) · ${S.stars} zvjezdica</p></section>
+ <section class="paper plain mt"><h3>Po predmetima (sve provjere)</h3>${ORDER.map(s=>{const k=score(all,x=>Q[x.id]&&Q[x.id].s===s);const p=pct(k.ok,k.all);return `<div class="subj"><span class="c-${s}">${SUBJ[s]}</span><span class="bar"><i class="s-${s}" style="width:${p}%"></i></span><span>${p}%</span></div>`}).join("")}</section>
+ <section class="paper plain mt"><h3>Sve provjere</h3>${weeks}</section>`;
+}
+function vPar(){
+ const opts=Object.keys(byWeek).map(w=>`<option value="${w}" ${+w===S.nextWeek?"selected":""}>Tjedan ${w} · ${esc(WEEKS[w]||"")}</option>`).join("");
+ const bank=Object.keys(byWeek).map(w=>`<details class="wk"><summary><span>Tjedan ${w} · ${esc(WEEKS[w]||"")}</span><span class="muted">${weekNew(w).length}</span></summary>${sumBlock(w)}<ul>${weekNew(w).map(id=>{const q=Q[id];return `<li><span class="c-${q.s}" style="font-weight:800">${SHORT[q.s]}</span> ${esc(q.q)}<br><b>${esc(q.o[0])}</b></li>`}).join("")}</ul></details>`).join("");
+ const pmS=S.msg?`<p class="muted">Zadnja poruka (${fmt(S.msg.date||today())}): „${esc(S.msg.text)}” – ${S.msg.read?"dijete ju je pročitalo":"još nije pročitana"}.</p>`:"";
+ return `<h1>Za roditelja</h1>
+ <section class="paper plain mt"><h3>Gdje treba pomoć</h3>${insight()}</section>
+ <section class="paper plain mt"><h3>Poruka djetetu</h3><p class="muted">Napišite pohvalu ili poticaj. ${esc(CHAR.name)} će je prenijeti djetetu pri idućem otvaranju aplikacije.</p>${pmS}
+ <textarea id="pmt" placeholder="npr. Ponosna sam na tebe, ovaj tjedan si se jako trudila!"></textarea><textarea id="pmf" class="mt" style="min-height:48px" rows="1" placeholder="Od koga (npr. mama, tata, teta Magda)"></textarea><button class="btn2 mt" id="svmsg">Pošalji poruku</button></section>
+ <section class="paper plain mt"><h3>Ime djeteta</h3><p class="muted">Maskota se tada zove „Mudrica + ime djeteta” i pozdravlja dijete imenom.</p><textarea id="nm" style="min-height:48px" rows="1" placeholder="npr. Ana">${esc(S.name)}</textarea><button class="btn2 mt" id="svn">Spremi ime</button></section>
+ <section class="paper plain mt"><h3>Kako se skupljaju zvjezdice</h3><ul style="margin:6px 0;padding-left:20px"><li>točno iz prvog pokušaja: 2 zvjezdice (ponavljanje: 3)</li><li>točno iz drugog pokušaja, nakon savjeta: 1 zvjezdica (pitanje se ipak ponavlja)</li><li>završena provjera: 3 zvjezdice, sve točno: još 5</li><li>igre: ukupno najviše 3 igre dnevno (spoji parove i složi riječ: 1–2 zvjezdice, brzo računanje: do 5)</li><li>pročitana poruka roditelja: 2 zvjezdice</li></ul><p class="muted">Rezultat u Rezultatima računa samo prvi pokušaj.</p></section>
+ <section class="paper plain mt"><h3>Iduća provjera</h3><p class="muted">Ako dijete počinje kasnije ili želite preskočiti tjedan, odaberite tjedan iduće provjere.</p><select id="wk">${opts}</select><button class="btn2 mt" id="svw">Postavi tjedan</button>
+ ${S.current?`<p class="muted">Provjera je u tijeku (pitanje ${S.current.idx+1}).</p><button class="btn3" id="cancel">Prekini provjeru u tijeku</button>`:""}</section>
+ <section class="paper plain mt"><h3>Sigurnosna kopija</h3><p class="muted">Kopiju podataka možete spremiti kao tekst (npr. u poruku samoj sebi) i kasnije je vratiti.</p>
+ <button class="btn2" id="cp">Kopiraj podatke</button><textarea id="imp" class="mt" placeholder="Zalijepite kopiju ovdje za vraćanje"></textarea><button class="btn2 mt" id="doimp">Vrati iz kopije</button><p id="msg" class="muted" role="status"></p></section>
+ <section class="paper plain mt"><h3>Sva pitanja po tjednima</h3><p class="muted">Točan odgovor je podebljan.</p>${bank}</section>
+ <section class="paper plain mt"><h3>Brisanje</h3><button class="btn3" id="reset">Obriši sve rezultate i zvjezdice</button></section>`;
+}
+
+/* ---------- mini igre ---------- */
+const PAIRS=[["winter","zima"],["summer","ljeto"],["spring","proljeće"],["autumn","jesen"],["snow","snijeg"],["rain","kiša"],["sun","Sunce"],["star","zvijezda"],["tree","drvo"],["present","poklon"],["house","kuća"],["kitchen","kuhinja"],["bed","krevet"],["table","stol"],["chair","stolica"],["window","prozor"],["door","vrata"],["shoes","cipele"],["hat","kapa"],["scarf","šal"],["gloves","rukavice"],["coat","kaput"],["bread","kruh"],["milk","mlijeko"],["apple","jabuka"],["water","voda"],["horse","konj"],["elephant","slon"],["bird","ptica"],["fish","riba"],["cat","mačka"],["dog","pas"],["blue","plava"],["red","crvena"],["green","zelena"],["train","vlak"],["plane","zrakoplov"],["sea","more"],["beach","plaža"],["Monday","ponedjeljak"]];
+const WORDS=[["mlijeko","Bijelo piće koje daje krava."],["djeca","Više dječaka i djevojčica."],["cvijet","Raste u vrtu i lijepo miriše."],["snijeg","Bijel je i pada zimi."],["rijeka","Sava i Kupa su …"],["kućica","Mala kuća."],["kolač","Slatkiš koji pečemo za rođendan."],["noć","Vrijeme kad je vani mrak i spavamo."],["džep","Dio hlača u koji staviš ruku."],["pjesma","Ima stihove i kitice."],["lijepa","Kakva je princeza u bajci? Vrlo …"],["čarapa","Nosimo je na nozi, ispod cipele."],["ključ","Njime otključavamo vrata."],["Božić","Blagdan Isusova rođenja."],["vjetar","Puše i njiše grane."],["knjiga","Čitamo je u knjižnici."]];
+const tilesOf=w=>w.match(/dž|lj|nj|./g);
+const GPLAYS=3;let G=null,gTimer=null;
+function playsAll(){const d=S.games&&S.games[today()];return d&&typeof d==="object"?Object.values(d).reduce((a,b)=>a+b,0):0}
+function plays(k){return playsAll()}
+function usePlay(k){S.games=S.games||{};let d=S.games[today()];if(!d||typeof d!=="object")d=S.games[today()]={};d[k]=(d[k]||0)+1;save()}
+function gAward(n){S.stars+=n;save();return n}
+function vGames(){
+ if(G)return G.type==="pairs"?vPairs():G.type==="word"?vWord():vMath();
+ const left=k=>Math.max(0,GPLAYS-playsAll()),any=left();
+ const lab=k=>"";
+ return `<div class="top"><h1>Igre</h1>${starPill(S.stars)}</div>
+ ${buddy(any?`Igrajmo se! Danas možeš odigrati još ${any} ${any===1?"igru":"igre"} – izaberi koju želiš.`:"Za danas smo odigrali sve tri igre. Vidimo se sutra!",true,false,true)}
+ <div class="gcards">
+ <button class="gcard paper plain" data-g="pairs" ${left("pairs")?"":"disabled style=\"opacity:.5\""}>${lab("pairs")}<h3 class="c-ej">Spoji parove</h3><span class="muted">Spoji englesku riječ s hrvatskom.</span></button>
+ <button class="gcard paper plain" data-g="word" ${left("word")?"":"disabled style=\"opacity:.5\""}>${lab("word")}<h3 class="c-hj">Složi riječ</h3><span class="muted">Složi slova u pravilno napisanu riječ (ije/je, č/ć, dž/đ).</span></button>
+ <button class="gcard paper plain" data-g="math" ${left("math")?"":"disabled style=\"opacity:.5\""}>${lab("math")}<h3 class="c-mat">Brzo računanje</h3><span class="muted">Koliko zadataka riješiš u 60 sekundi?</span></button>
+ </div>`;
+}
+function newPairs(){const p=shuffle(PAIRS).slice(0,5);G={type:"pairs",p,left:shuffle(p.map(x=>x[0])),right:shuffle(p.map(x=>x[1])),sel:null,done:[],miss:0,no:null}}
+function vPairs(){
+ const fin=G.done.length===5;
+ return `<div class="top"><h2>Spoji parove</h2>${starPill(S.stars)}</div>
+ ${buddy(fin?`Bravo! Sve si spojio/la${G.miss?"":" bez ijedne greške"}! +${G.won} ${G.won===1?"zvjezdica":"zvjezdice"}`:G.no?"Hmm, to nije par. Pokušaj opet!":"Dodirni englesku riječ, a zatim njezin hrvatski par.",fin,fin,true)}
+ <section class="paper plain"><div class="pairs">${G.left.map((w,i)=>`<button data-pl="${i}" class="${G.done.includes(w)?"done":G.sel===w?"sel":""}" ${G.done.includes(w)?"disabled":""}>${esc(w)}</button><button data-pr="${i}" class="${G.done.includes(G.p.find(x=>x[1]===G.right[i])[0])?"done":G.no===G.right[i]?"no":""}" ${G.done.includes(G.p.find(x=>x[1]===G.right[i])[0])?"disabled":""}>${esc(G.right[i])}</button>`).join("")}</div>
+ ${fin&&plays("pairs")<GPLAYS?`<button class="btn mt" data-g="pairs">Nova igra</button>`:""}<button class="btn3 mt" id="gback">Natrag na igre</button></section>`;
+}
+function newWord(){const [w,h]=pick(WORDS);const tl=tilesOf(w);let sh=shuffle(tl.map((x,i)=>({x,i})));if(sh.every((o,k)=>o.i===k))sh=sh.reverse();G={type:"word",w,h,tl,sh,got:[],miss:0,bad:false}}
+function vWord(){
+ const fin=G.got.length===G.tl.length;
+ return `<div class="top"><h2>Složi riječ</h2>${starPill(S.stars)}</div>
+ ${buddy(fin?`Točno, „${esc(G.w)}”! +${G.won} ${G.won===1?"zvjezdica":"zvjezdice"}`:G.bad?"Ups, to slovo ne ide ovdje. Pokušaj drugo!":"Pomoć: "+esc(G.h),fin,fin,true)}
+ <section class="paper plain"><div class="slot" aria-live="polite">${G.got.map(i=>esc(G.tl[i])).join("")||"&nbsp;"}</div>
+ <div class="tiles">${G.sh.map((o,k)=>G.got.includes(o.i)?"":`<button data-t="${k}">${esc(o.x)}</button>`).join("")}</div>
+ ${fin&&plays("word")<GPLAYS?`<button class="btn mt" data-g="word">Nova riječ</button>`:""}<button class="btn3 mt" id="gback">Natrag na igre</button></section>`;
+}
+function mathTask(){const k=Math.floor(Math.random()*4);let a,b,q,r;
+ if(k===0){a=2+Math.floor(Math.random()*9);b=2+Math.floor(Math.random()*9);q=a+" · "+b;r=a*b}
+ else if(k===1){b=2+Math.floor(Math.random()*9);r=2+Math.floor(Math.random()*9);a=b*r;q=a+" : "+b}
+ else if(k===2){a=(1+Math.floor(Math.random()*9))*100;b=(1+Math.floor(Math.random()*9))*10;q=a+" + "+b;r=a+b}
+ else{a=(2+Math.floor(Math.random()*8))*100;b=(1+Math.floor(Math.random()*9))*10;q=a+" − "+b;r=a-b}
+ const o=new Set([r]);for(const d of shuffle([1,2,10,-1,-2,-10,5,-5,100,-100]))if(o.size<4&&r+d>0)o.add(r+d);
+ return {q,r,o:shuffle([...o])}}
+function newMath(){clearInterval(gTimer);G={type:"math",t:60,ok:0,bad:0,task:mathTask(),flash:null};gTimer=setInterval(()=>{if(!G||G.type!=="math"){clearInterval(gTimer);return}G.t--;if(G.t<=0){clearInterval(gTimer);G.t=0;G.won=gAward(Math.min(5,Math.floor(G.ok/3)));if(!S.best||G.ok>S.best){S.best=G.ok;G.rec=true;save()}}if(view==="games")render()},1000)}
+function vMath(){
+ if(G.t<=0)return `<div class="top"><h2>Brzo računanje</h2>${starPill(S.stars)}</div>
+ ${buddy(`Vrijeme je isteklo! Točno: ${G.ok}${G.bad?`, netočno: ${G.bad}`:""}.${G.rec?" To je tvoj novi rekord!":` Rekord: ${S.best||0}.`} +${G.won} ${G.won===1?"zvjezdica":"zvjezdice"}`,true,true,true)}
+ <section class="paper plain"><p class="muted">Za svaka 3 točna zadatka dobivaš zvjezdicu (najviše 5 u jednoj igri). Dnevno se mogu odigrati ukupno 3 igre.</p>${plays("math")<GPLAYS?`<button class="btn" data-g="math">Igraj opet</button>`:`<p>Za danas su to bile sve tri igre. Sutra opet!</p>`}<button class="btn3 mt" id="gback">Natrag na igre</button></section>`;
+ return `<div class="top"><span class="timer">${G.t} s</span>${starPill(S.stars)}</div>
+ <section class="paper"><p class="muted" style="margin:0">Točno: ${G.ok}${G.flash?` · <span class="${G.flash==="ok"?"c-pid":"c-hj"}" style="font-weight:800">${G.flash==="ok"?"Bravo!":"Ups!"}</span>`:""}</p>
+ <div class="task">${G.task.q} = ?</div><div class="opts" style="grid-template-columns:1fr 1fr">${G.task.o.map(v=>`<button class="opt" style="justify-content:center;font-size:24px" data-mv="${v}">${v}</button>`).join("")}</div>
+ <button class="btn3 mt" id="gback">Prekini igru</button></section>`;
+}
+function gameClick(t){
+ if(t.dataset.g){const g=t.dataset.g;if(plays(g)>=GPLAYS){G=null;render();return true}usePlay(g);if(g==="pairs")newPairs();else if(g==="word")newWord();else newMath();render();return true}
+ if(t.id==="gback"){clearInterval(gTimer);G=null;render();return true}
+ if(!G)return false;
+ if(t.dataset.pl!==undefined){G.sel=G.left[+t.dataset.pl];G.no=null;render();return true}
+ if(t.dataset.pr!==undefined){const r=G.right[+t.dataset.pr];if(!G.sel){return true}
+  const pr=G.p.find(x=>x[0]===G.sel);if(pr[1]===r){G.done.push(G.sel);G.sel=null;G.no=null;if(G.done.length===5)G.won=gAward(G.miss?1:2)}else{G.miss++;G.no=r}render();return true}
+ if(t.dataset.t!==undefined){const o=G.sh[+t.dataset.t];const need=G.got.length;
+  if(G.tl[o.i]===G.tl[need]){G.got.push(o.i);G.bad=false;if(G.got.length===G.tl.length)G.won=gAward(G.miss?1:2)}else{G.miss++;G.bad=true}render();return true}
+ if(t.dataset.mv!==undefined&&G.t>0){if(+t.dataset.mv===G.task.r){G.ok++;G.flash="ok"}else{G.bad++;G.flash="bad"}G.task=mathTask();render();return true}
+ return false;
+}
+
+/* ---------- uvid za roditelje ---------- */
+function insight(){
+ const H=S.history;if(!H.length)return `<p class="muted">Uvid će se pojaviti nakon prve riješene provjere.</p>`;
+ const recent=H.slice(-4).flatMap(r=>r.items);
+ const subj=ORDER.map(s=>{const k=score(recent,x=>Q[x.id]&&Q[x.id].s===s);return {s,p:pct(k.ok,k.all),all:k.all}}).filter(x=>x.all).sort((a,b)=>a.p-b.p);
+ const miss={};H.forEach(r=>r.items.forEach(x=>{if(!x.ok)miss[x.id]=(miss[x.id]||0)+1}));
+ const often=Object.entries(miss).filter(([id,n])=>n>=2&&Q[id]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const pend=S.pending.filter(id=>Q[id]);
+ const weak=subj.filter(x=>x.p<70);
+ return `<p style="margin:6px 0"><b>${H.length>1?"Zadnje "+Math.min(4,H.length)+" provjere":"Prva provjera"}, od najslabijeg predmeta:</b></p>${subj.map(x=>`<div class="subj"><span class="c-${x.s}">${SUBJ[x.s]}</span><span class="bar"><i class="s-${x.s}" style="width:${x.p}%"></i></span><span>${x.p}%</span></div>`).join("")}
+ ${weak.length?`<p>Više vježbe trebaju: <b>${weak.map(x=>SUBJ[x.s]).join(", ")}</b>. Pogledajte s djetetom sažetak tjedna za ${weak.length>1?"te predmete":"taj predmet"}.</p>`:`<p>U svim predmetima uspjeh je 70 % ili više. Odlično!</p>`}
+ ${often.length?`<h3 class="mt">Pitanja na kojima griješi više puta</h3><ul>${often.map(([id,n])=>`<li><span class="c-${Q[id].s}" style="font-weight:800">${SHORT[Q[id].s]}</span> ${esc(Q[id].q)} <span class="muted">(${n}×)</span><br>Točno: <b>${esc(Q[id].o[0])}</b></li>`).join("")}</ul>`:""}
+ ${pend.length?`<h3 class="mt">Čeka ponavljanje (${pend.length}${pend.length>MAX_REP?`, po ${MAX_REP} u provjeri`:""})</h3><ul>${pend.map(id=>`<li><span class="c-${Q[id].s}" style="font-weight:800">${SHORT[Q[id].s]}</span> ${esc(Q[id].q)}</li>`).join("")}</ul>`:""}`;
+}
+function confirmBox(text,yes,cb){
+ const d=document.getElementById("dlg");
+ d.innerHTML=`<div class="dlg"><div class="paper plain" role="dialog" aria-modal="true"><p style="font-weight:700">${esc(text)}</p><div class="row"><button class="btn" id="dy" style="flex:1;background:var(--bad)">${esc(yes)}</button><button class="btn2" id="dn" style="flex:1">Odustani</button></div></div></div>`;
+ d.querySelector("#dn").onclick=()=>d.innerHTML="";d.querySelector("#dy").onclick=()=>{d.innerHTML="";cb()};
+}
+function render(){
+ document.getElementById("app").innerHTML=view==="games"?vGames():view==="res"?vRes():view==="par"?vPar():view==="done"?vDone():vHome();
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(b.dataset.v===(view==="done"?"home":view))));
+ armAuto();
+}
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v!=="games"&&G&&G.type==="math"){clearInterval(gTimer);G=null}view=b.dataset.v;render();window.scrollTo(0,0)});
+document.getElementById("app").addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(view==="games"&&gameClick(t))return;
+ if(t.id==="go")startCheck();
+ else if(t.dataset.m!==undefined){S.mood=+t.dataset.m<0?-1:+t.dataset.m;save();render()}
+ else if(t.classList.contains("opt"))answer(+t.dataset.i,false);
+ else if(t.id==="skip")answer(0,true);
+ else if(t.id==="next")next();
+ else if(t.id==="msgok"){S.msg.read=true;S.stars+=2;save();render()}
+ else if(t.id==="svmsg"){const tx=document.getElementById("pmt").value.trim().slice(0,300);if(tx){S.msg={text:tx,from:document.getElementById("pmf").value.trim().slice(0,30),read:false,date:today()};save();render()}}
+ else if(t.id==="introgo"){S.current.intro=false;save();render();window.scrollTo(0,0)}
+ else if(t.id==="home"){view="home";render()}
+ else if(t.id==="svn"){S.name=document.getElementById("nm").value.trim().slice(0,30);save();render()}
+ else if(t.id==="svw"){S.nextWeek=+document.getElementById("wk").value;save();render()}
+ else if(t.id==="cancel")confirmBox("Prekinuti provjeru u tijeku? Odgovori iz nje neće se spremiti.","Prekini",()=>{S.current=null;save();render()});
+ else if(t.id==="reset")confirmBox("Obrisati sve rezultate i zvjezdice? Ovo se ne može poništiti.","Obriši",()=>{const n=S.name;S=fresh();S.name=n;save();view="home";render()});
+ else if(t.id==="cp"){const m=document.getElementById("msg");navigator.clipboard.writeText(JSON.stringify(S)).then(()=>m.textContent="Kopirano.",()=>{document.getElementById("imp").value=JSON.stringify(S);m.textContent="Kopiranje nije dopušteno – tekst je u polju ispod, označite ga i kopirajte."})}
+ else if(t.id==="doimp"){const m=document.getElementById("msg");try{const o=JSON.parse(document.getElementById("imp").value);if(!o||!Array.isArray(o.history))throw 0;S=Object.assign(fresh(),o);save();m.textContent="Podaci vraćeni.";render()}catch(err){m.textContent="Tekst nije ispravna kopija."}}
+});
+loadLocal();render();
+const markSeen=()=>{if(S.lastSeen!==today()){S.lastSeen=today();save()}};
+setTimeout(markSeen,1500);
+if("serviceWorker" in navigator&&window.top===window.self){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+/* u probnoj verziji na claude.ai podaci se spremaju i na korisnički račun */
+if(window.claude&&window.claude.use){(async()=>{try{const db=await window.claude.use("db"),u=await window.claude.use("user");if(!db||!u)return;const id=await u.id();docRef=db.doc("data/users/"+id+"/app");const snap=await docRef.get();const d=snap&&(typeof snap.data==="function"?snap.data():snap);
+ if(d&&d.json){const o=JSON.parse(d.json);if((o.history||[]).length>=S.history.length&&(o.stars||0)>=(S.stars||0)){S=Object.assign(fresh(),o);try{localStorage.setItem(KEY,d.json)}catch(e){}render()}else save()}else save()}catch(e){docRef=null}})()}
+}
+</script>
+</body>
+</html>
